@@ -10,9 +10,9 @@ https://github.com/MaribelHearm/sgcc-home-assistant-bridg
 
 当前状态：
 
-- 预构建镜像先支持 `amd64`。
-- 当前 Add-on 版本 `v0.1.9`，默认使用官方 Google Chrome `browser-service` 模式。
-- Add-on 是单容器部署，镜像内已经包含官方 `google-chrome-stable` 和匹配 ChromeDriver；用户不需要在 HAOS、宿主机或 NAS 上另装 Google Chrome。
+- 预构建镜像支持 `amd64` 和 `aarch64`。
+- 当前 Add-on 版本 `v0.1.10`，默认使用 `browser-service` 模式；amd64 使用 Google Chrome，aarch64 使用 Debian Chromium。
+- Add-on 是单容器部署：amd64 镜像包含官方 `google-chrome-stable` 和匹配 ChromeDriver，aarch64 镜像使用 Debian Chromium 和配套 ChromeDriver；宿主机不需要另装浏览器。
 - 已在 HAOS 18.0 / Supervisor 2026.06.2 上验证仓库添加、识别、安装和启动。
 - 真实国网账号抓取、LLM 验证码和 MQTT 发布建议按自己的账号环境再跑一轮。
 - 本页截图来自当前项目 `SGCC Home Assistant Bridge` 的 HAOS 测试环境，配置截图已遮挡手机号、密码、Key、Token 等敏感信息。
@@ -49,7 +49,7 @@ https://github.com/MaribelHearm/sgcc-home-assistant-bridg
 
 - 确认仓库地址没有拼错，仓库名是 `sgcc-home-assistant-bridg`。
 - 刷新 Store。
-- 确认当前 HAOS / Supervised 主机架构是 `amd64`。
+- 确认当前 HAOS / Supervised 主机架构是 `amd64` 或 `aarch64`。
 
 ### 3. 配置
 
@@ -152,12 +152,12 @@ canonical MQTT 实体默认使用 `sensor.sgcc_<末四位_稳定摘要>_<key>`�
 
 - 检查仓库地址是否为：`https://github.com/MaribelHearm/sgcc-home-assistant-bridg`
 - 刷新 Store。
-- 确认主机架构是 `amd64`。
+- 确认主机架构是 `amd64` 或 `aarch64`。
 
 ### 安装失败
 
 - 检查 HAOS/Supervisor 能否拉取 GHCR 镜像。
-- 镜像为：`ghcr.io/maribelhearm/sgcc-home-assistant-bridge:v0.1.9`
+- 镜像为：`ghcr.io/maribelhearm/sgcc-home-assistant-bridge:v0.1.10`
 - 国内网络如果拉取 GHCR 很慢，可以先确认 HAOS/Supervisor 能访问 GHCR；当前 Add-on 默认使用 GHCR app 镜像。
 
 ### 验证码/登录未通过

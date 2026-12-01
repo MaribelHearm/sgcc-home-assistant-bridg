@@ -73,8 +73,8 @@ SGCC_BROWSER_IMAGE=ghcr.io/maribelhearm/sgcc-home-assistant-bridge-browser:lates
 固定版本可以使用：
 
 ```env
-SGCC_APP_IMAGE=ghcr.io/maribelhearm/sgcc-home-assistant-bridge:v0.1.9
-SGCC_BROWSER_IMAGE=ghcr.io/maribelhearm/sgcc-home-assistant-bridge-browser:v0.1.9
+SGCC_APP_IMAGE=ghcr.io/maribelhearm/sgcc-home-assistant-bridge:v0.1.10
+SGCC_BROWSER_IMAGE=ghcr.io/maribelhearm/sgcc-home-assistant-bridge-browser:v0.1.10
 ```
 
 Compose 使用 `browser-service` 时，app/browser 两个镜像建议固定到同一个 tag，避免 app 内 ChromeDriver 与 browser-service Chrome 版本不一致。
@@ -113,13 +113,13 @@ SGCC_BROWSER_IMAGE=crpi-uqxz2jxgnrieto82.cn-hangzhou.personal.cr.aliyuncs.com/ma
 latest                 # 跟随 main 分支
 main                   # main 分支构建
 sha-xxxxxxx            # 提交短 SHA
-v0.1.9                 # Git tag 发布后生成同名版本 tag
+v0.1.10                 # Git tag 发布后生成同名版本 tag
 
 # browser-service 镜像；与 app 共用公开仓库，使用 browser-* 前缀
 browser-latest
 browser-main
 browser-sha-xxxxxxx
-browser-v0.1.9
+browser-v0.1.10
 ```
 
 例如：
@@ -127,8 +127,8 @@ browser-v0.1.9
 ```text
 crpi-uqxz2jxgnrieto82.cn-hangzhou.personal.cr.aliyuncs.com/maribelhearm/sgcc_ha:main
 crpi-uqxz2jxgnrieto82.cn-hangzhou.personal.cr.aliyuncs.com/maribelhearm/sgcc_ha:browser-main
-crpi-uqxz2jxgnrieto82.cn-hangzhou.personal.cr.aliyuncs.com/maribelhearm/sgcc_ha:v0.1.9
-crpi-uqxz2jxgnrieto82.cn-hangzhou.personal.cr.aliyuncs.com/maribelhearm/sgcc_ha:browser-v0.1.9
+crpi-uqxz2jxgnrieto82.cn-hangzhou.personal.cr.aliyuncs.com/maribelhearm/sgcc_ha:v0.1.10
+crpi-uqxz2jxgnrieto82.cn-hangzhou.personal.cr.aliyuncs.com/maribelhearm/sgcc_ha:browser-v0.1.10
 ```
 
 本仓库默认分支为 `main`。CI 会同时发布 GHCR app/browser 镜像；阿里云 ACR 使用同一个公开 `sgcc_ha` 仓库发布 app 普通 tag 和 browser `browser-*` tag。
@@ -192,10 +192,10 @@ https://github.com/MaribelHearm/sgcc-home-assistant-bridg
 
 说明：
 
-- 当前稳定 Add-on/App tag `v0.1.9` 只发布 `amd64`；ARM64 多架构镜像通过 PR 验证后，会在下一版本中加入 `aarch64`。
-- `config.yaml` 的 `version` 使用 `v0.1.9`，与 GHCR tag 对齐。
-- Add-on/App 使用 GHCR app 镜像：`ghcr.io/maribelhearm/sgcc-home-assistant-bridge:v0.1.9`。
-- Add-on/App 是单容器部署，镜像内已经安装官方 `google-chrome-stable` 和匹配 ChromeDriver；用户不需要在 HAOS、宿主机或 NAS 上另装 Google Chrome。
+- 稳定 Add-on/App 从 `v0.1.10` 起支持 `amd64` 与 `aarch64`。
+- `config.yaml` 的 `version` 使用 `v0.1.10`，与 GHCR tag 对齐。
+- Add-on/App 使用 GHCR app 镜像：`ghcr.io/maribelhearm/sgcc-home-assistant-bridge:v0.1.10`。
+- Add-on/App 是单容器部署：amd64 镜像内安装官方 `google-chrome-stable` 和匹配 ChromeDriver，aarch64 镜像使用 Debian Chromium 和匹配的系统 ChromeDriver；宿主机不需要另装浏览器。
 - Add-on/App 默认 `SGCC_BROWSER_MODE=browser-service`，入口脚本会启动内嵌 browser manager；Chrome 本体只在抓取/登录时按需启动，任务结束后默认关闭。
 - 已在 HAOS 18.0 / Supervisor 2026.06.2 上验证仓库添加、识别、安装和启动；真实国网登录、LLM 验证码和 MQTT 发布仍建议按自己的账号环境跑一轮。
 - 安装完成后进入 “配置 / Configuration”。
@@ -204,7 +204,7 @@ https://github.com/MaribelHearm/sgcc-home-assistant-bridg
 - 保存后在 “信息 / Info” 中启动。
 - 失败时查看日志和 `/data/errors`。
 
-ARM64 设备将使用 Debian Chromium 与仓库配套的 ChromeDriver，不依赖 Google Chrome。Oracle A1 上的镜像构建、浏览器启动、CDP 和 Selenium 控制已通过；国网实际登录及计划任务仍需在后续实机使用中验证。
+ARM64 设备使用 Debian Chromium 与仓库配套的 ChromeDriver，不依赖 Google Chrome。Oracle A1 上的镜像构建、浏览器启动、CDP 和 Selenium 控制已通过；国网实际登录及计划任务仍建议在目标设备上验证。
 
 带截图的安装教程见：[`ha_addons_doc/Add-on教程.md`](ha_addons_doc/Add-on教程.md)。
 

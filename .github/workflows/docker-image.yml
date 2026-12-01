@@ -212,6 +212,7 @@ jobs:
           context: .
           file: Dockerfile-for-github-action
           platforms: linux/amd64,linux/arm64
+          provenance: false
           build-args: |
             VERSION=${{ github.sha }}
             SGCC_FORCE_DEBUG=${{ startsWith(github.ref, 'refs/heads/dev/') && 'true' || 'false' }}
@@ -238,6 +239,7 @@ jobs:
           context: .
           file: Dockerfile.browser
           platforms: linux/amd64,linux/arm64
+          provenance: false
           build-args: |
             VERSION=${{ github.sha }}
           push: true
