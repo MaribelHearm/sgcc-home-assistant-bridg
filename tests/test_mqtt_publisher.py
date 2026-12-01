@@ -304,7 +304,7 @@ class MqttPublisherTestCase(unittest.TestCase):
         ]
         self.assertEqual(month_valley_config["unit_of_measurement"], "kWh")
         self.assertEqual(month_valley_config["device_class"], "energy")
-        self.assertEqual(month_valley_config["state_class"], "measurement")
+        self.assertEqual(month_valley_config["state_class"], "total_increasing")
         self.assertEqual(state_messages[f"sgcc/{node}/month_valley/state"], "3.0")
 
         self.assertIn(f"homeassistant/sensor/{node}/year_usage/config", config_messages)
@@ -351,8 +351,12 @@ class MqttPublisherTestCase(unittest.TestCase):
         self.assertEqual(daily_latest_payload["json_attributes_topic"], f"sgcc/{node}/daily_20260618/attributes")
         self.assertEqual(daily_latest_payload["unit_of_measurement"], "kWh")
         self.assertEqual(daily_latest_payload["device_class"], "energy")
-        self.assertEqual(daily_latest_payload["state_class"], "measurement")
-        self.assertEqual(state_messages[f"sgcc/{node}/daily_20260618/state"], "7.5")
+        self.assertEqual(daily_latest_payload["state_class"], "total")
+        self.assertEqual(daily_latest_payload["last_reset_value_template"], "{{ value_json.last_reset }}")
+        self.assertEqual(
+            json.loads(state_messages[f"sgcc/{node}/daily_20260618/state"]),
+            {"value": 7.5, "last_reset": f"{current_day}T00:00:00+08:00"},
+        )
         daily_latest_attrs = json.loads(
             next(payload for topic, payload, _ in client.published if topic == f"sgcc/{node}/daily_20260618/attributes")
         )
@@ -363,7 +367,18 @@ class MqttPublisherTestCase(unittest.TestCase):
         self.assertEqual(monthly_latest_payload["name"], f"月度历史 {current_month} *********0123")
         self.assertEqual(monthly_latest_payload["state_topic"], f"sgcc/{node}/monthly_202606/state")
         self.assertEqual(monthly_latest_payload["json_attributes_topic"], f"sgcc/{node}/monthly_202606/attributes")
-        self.assertEqual(state_messages[f"sgcc/{node}/monthly_202606/state"], "56.7")
+        self.assertEqual(monthly_latest_payload["state_class"], "total")
+        self.assertEqual(
+            json.loads(state_messages[f"sgcc/{node}/monthly_202606/state"]),
+            {"value": 56.7, "last_reset": f"{current_month}-01T00:00:00+08:00"},
+        )
+        month_charge_payload = config_messages[f"homeassistant/sensor/{node}/month_charge/config"]
+        self.assertEqual(month_charge_payload["state_class"], "total")
+        self.assertEqual(month_charge_payload["last_reset_value_template"], "{{ value_json.last_reset }}")
+        self.assertEqual(
+            json.loads(state_messages[f"sgcc/{node}/month_charge/state"]),
+            {"value": 23.45, "last_reset": f"{current_month}-01T00:00:00+08:00"},
+        )
         monthly_latest_attrs = json.loads(
             next(payload for topic, payload, _ in client.published if topic == f"sgcc/{node}/monthly_202606/attributes")
         )
@@ -383,6 +398,15 @@ class MqttPublisherTestCase(unittest.TestCase):
         )
         self.assertEqual(yearly_attrs["year"], "2026")
         self.assertEqual(yearly_attrs["charge_cny"], 123.45)
+
+        year_charge_payload = config_messages[f"homeassistant/sensor/{node}/year_charge/config"]
+        self.assertEqual(year_charge_payload["state_class"], "total")
+        self.assertEqual(year_charge_payload["device_class"], "monetary")
+        self.assertEqual(year_charge_payload["last_reset_value_template"], "{{ value_json.last_reset }}")
+        self.assertEqual(
+            json.loads(state_messages[f"sgcc/{node}/year_charge/state"]),
+            {"value": 123.45, "last_reset": "2026-01-01T00:00:00+08:00"},
+        )
 
 
     def test_publish_skips_entities_without_state_values(self):
@@ -562,6 +586,31 @@ class MqttPublisherTestCase(unittest.TestCase):
             topics,
         )
         self.assertNotIn(account_no, "\n".join(topics))
+
+    def test_history_sensors_can_be_disabled(self):
+        account_no = "1234567890123"
+        publisher = MqttPublisher(FetcherConfig(
+            MQTT_HOST="broker.local",
+            MQTT_DISCOVERY_PREFIX="homeassistant",
+            MQTT_HISTORY_SENSORS=False,
+        ))
+        self.assertTrue(publisher.connect())
+        data = AccountData(
+            account=Account(account_no=account_no),
+            daily=[DailyReading(account_no=account_no, date="2026-06-18", total_usage_kwh=1.0)],
+            monthly=[MonthlyReading(account_no=account_no, year_month="2026-06", total_usage_kwh=2.0)],
+            yearly=YearlyReading(account_no=account_no, year="2026", total_usage_kwh=3.0),
+        )
+
+        self.assertTrue(publisher.publish_account_data(data))
+        topics = {topic for topic, _, _ in FakeClient.instances[-1].published}
+        entity_key = account_entity_key(account_no)
+        self.assertIn(f"homeassistant/sensor/sgcc_{entity_key}/history/config", topics)
+        self.assertFalse(any(
+            marker in topic
+            for topic in topics
+            for marker in ("/daily_20260618/", "/monthly_202606/", "/year_2026/")
+        ))
 
 
 

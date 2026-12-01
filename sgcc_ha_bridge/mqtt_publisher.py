@@ -146,6 +146,7 @@ class MqttPublisher:
             value = spec.pop("value")
             key = spec.pop("key")
             delete_when_none = spec.pop("delete_when_none", True)
+            last_reset = spec.pop("last_reset", None)
             state_topic = f"sgcc/{node}/{key}/state"
             config_topic = f"{self.discovery_prefix}/sensor/{node}/{key}/config"
             if value is None:
@@ -165,6 +166,9 @@ class MqttPublisher:
                 "state_topic": state_topic,
                 "device": device,
             }
+            if last_reset:
+                payload["value_template"] = "{{ value_json.value }}"
+                payload["last_reset_value_template"] = "{{ value_json.last_reset }}"
             if attributes is not None:
                 payload["json_attributes_topic"] = f"sgcc/{node}/{key}/attributes"
             payload.update({k: v for k, v in spec.items() if v is not None})
@@ -176,7 +180,12 @@ class MqttPublisher:
                     json.dumps(attributes, ensure_ascii=False),
                     retain=True,
                 )
-            self._publish(state_topic, self._format_value(value), retain=True)
+            state_payload = (
+                json.dumps({"value": value, "last_reset": self._last_reset_timestamp(last_reset)})
+                if last_reset
+                else self._format_value(value)
+            )
+            self._publish(state_topic, state_payload, retain=True)
             published_states += 1
         return published_configs, published_states
 
@@ -201,6 +210,7 @@ class MqttPublisher:
             value = spec.pop("value")
             key = spec.pop("key")
             delete_when_none = spec.pop("delete_when_none", True)
+            last_reset = spec.pop("last_reset", None)
             config_topic = f"{self.discovery_prefix}/sensor/{legacy_node}/{key}/config"
             if value is None:
                 if delete_when_none:
@@ -215,6 +225,9 @@ class MqttPublisher:
                 "state_topic": f"sgcc/{canonical_node}/{key}/state",
                 "device": legacy_device,
             }
+            if last_reset:
+                payload["value_template"] = "{{ value_json.value }}"
+                payload["last_reset_value_template"] = "{{ value_json.last_reset }}"
             if attributes is not None:
                 payload["json_attributes_topic"] = (
                     f"sgcc/{canonical_node}/{key}/attributes"
@@ -334,7 +347,8 @@ class MqttPublisher:
                 "value": latest_daily.total_usage_kwh if latest_daily else None,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total",
+                "last_reset": latest_daily.date if latest_daily else None,
                 "attributes": self._daily_attributes(latest_daily),
             },
             {
@@ -343,7 +357,7 @@ class MqttPublisher:
                 "value": latest_monthly.total_usage_kwh if latest_monthly else None,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total_increasing",
                 "attributes": self._monthly_attributes(latest_monthly),
             },
             {
@@ -352,7 +366,8 @@ class MqttPublisher:
                 "value": latest_monthly.total_charge_cny if latest_monthly else None,
                 "unit_of_measurement": "CNY",
                 "device_class": "monetary",
-                "state_class": "measurement",
+                "state_class": "total",
+                "last_reset": self._period_reset(latest_monthly.begin_date, latest_monthly.year_month, "-01") if latest_monthly else None,
                 "attributes": self._monthly_attributes(latest_monthly),
             },
             {
@@ -362,7 +377,7 @@ class MqttPublisher:
                 "delete_when_none": False,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total_increasing",
                 "attributes": self._tou_attributes(account_data.daily),
             },
             {
@@ -372,7 +387,7 @@ class MqttPublisher:
                 "delete_when_none": False,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total_increasing",
                 "attributes": self._tou_attributes(account_data.daily),
             },
             {
@@ -382,7 +397,7 @@ class MqttPublisher:
                 "delete_when_none": False,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total_increasing",
                 "attributes": self._tou_attributes(account_data.daily),
             },
             {
@@ -392,7 +407,7 @@ class MqttPublisher:
                 "delete_when_none": False,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total_increasing",
                 "attributes": self._tou_attributes(account_data.daily),
             },
             {
@@ -409,7 +424,8 @@ class MqttPublisher:
                 "value": yearly.total_charge_cny if yearly else None,
                 "unit_of_measurement": "CNY",
                 "device_class": "monetary",
-                "state_class": "total_increasing",
+                "state_class": "total",
+                "last_reset": f"{yearly.year}-01-01" if yearly else None,
             },
             {
                 "key": "history",
@@ -418,10 +434,29 @@ class MqttPublisher:
                 "icon": "mdi:history",
                 "attributes": self._history_attributes(account_data),
             },
-            *self._daily_history_sensor_specs(account_data, masked),
-            *self._monthly_history_sensor_specs(account_data, masked),
-            *self._yearly_history_sensor_specs(account_data, masked),
+            *(
+                [
+                    *self._daily_history_sensor_specs(account_data, masked),
+                    *self._monthly_history_sensor_specs(account_data, masked),
+                    *self._yearly_history_sensor_specs(account_data, masked),
+                ]
+                if self.config.MQTT_HISTORY_SENSORS
+                else []
+            ),
         ]
+
+    @staticmethod
+    def _period_reset(begin_date: Optional[str], period: Optional[str], suffix: str) -> Optional[str]:
+        if begin_date:
+            return begin_date
+        if period:
+            return period + suffix
+        return None
+
+    @staticmethod
+    def _last_reset_timestamp(value: str) -> str:
+        """Use an explicit local offset for MQTT's last_reset template."""
+        return f"{value}T00:00:00+08:00" if len(value) == 10 else value
 
 
     @staticmethod
@@ -526,7 +561,8 @@ class MqttPublisher:
                 "value": row.total_usage_kwh,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total",
+                "last_reset": row.date,
                 "attributes": {
                     "date": row.date,
                     "valley_kwh": row.valley_usage_kwh,
@@ -553,7 +589,8 @@ class MqttPublisher:
                 "value": row.total_usage_kwh,
                 "unit_of_measurement": "kWh",
                 "device_class": "energy",
-                "state_class": "measurement",
+                "state_class": "total",
+                "last_reset": MqttPublisher._period_reset(row.begin_date, row.year_month, "-01"),
                 "attributes": {
                     "month": row.year_month,
                     "charge_cny": row.total_charge_cny,
