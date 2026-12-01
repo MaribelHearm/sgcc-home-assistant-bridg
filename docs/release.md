@@ -15,8 +15,8 @@
 PR、`main` 分支和 `v*` tag 会触发 `.github/workflows/docker-image.yml`：
 
 - 跑单元测试、包入口导入检查和 Markdown 本地链接检查。
-- 构建 app 镜像：`Dockerfile-for-github-action`。
-- 构建 browser-service 镜像：`Dockerfile.browser`。
+- 构建 `linux/amd64` 和 `linux/arm64` app 镜像：`Dockerfile-for-github-action`。
+- 构建 `linux/amd64` 和 `linux/arm64` browser-service 镜像：`Dockerfile.browser`。
 - PR 只验证、不推镜像。
 - 合并到 `main` 或推送 `v*` tag 后推送 GHCR；如果配置了 Aliyun ACR secrets，同步推送 ACR。
 
