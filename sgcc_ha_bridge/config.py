@@ -35,6 +35,7 @@ class FetcherConfig:
     MQTT_PASSWORD: str = ""
     MQTT_DISCOVERY_PREFIX: str = "homeassistant"
     MQTT_LEGACY_DISCOVERY_MODE: str = "compat"
+    MQTT_HISTORY_SENSORS: bool = True
 
     @classmethod
     def from_env(cls) -> "FetcherConfig":
@@ -67,4 +68,6 @@ class FetcherConfig:
             MQTT_PASSWORD=os.getenv("MQTT_PASSWORD", ""),
             MQTT_DISCOVERY_PREFIX=os.getenv("MQTT_DISCOVERY_PREFIX", "homeassistant"),
             MQTT_LEGACY_DISCOVERY_MODE=_mqtt_legacy_discovery_mode(),
+            MQTT_HISTORY_SENSORS=os.getenv("MQTT_HISTORY_SENSORS", "true").strip().lower()
+            in {"1", "true", "yes", "on"},
         )

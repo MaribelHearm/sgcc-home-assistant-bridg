@@ -241,6 +241,7 @@ https://github.com/MaribelHearm/sgcc-home-assistant-bridg
 | `MQTT_PASSWORD` | MQTT 密码，可留空。 |
 | `MQTT_DISCOVERY_PREFIX` | Home Assistant MQTT Discovery 前缀，默认 `homeassistant`。 |
 | `MQTT_LEGACY_DISCOVERY_MODE` | MQTT 旧实体迁移模式：`compat`（默认）为末四位唯一的账户恢复 v0.1.5 Discovery 别名；`off` 不创建也不删除旧 Discovery；`cleanup` 在 canonical v2 成功后删除旧 Discovery。所有旧消费者迁移完成前不要使用 `cleanup`。 |
+| `MQTT_HISTORY_SENSORS` | 是否发布按日期/月份/年份命名的独立历史实体，默认 `true`。设为 `false` 后保留稳定的 `history` 汇总实体及其历史数组，并停止新增日期型实体；此前已经 retained 的历史 Discovery 需要在 HA/MQTT 中手动清理一次。 |
 | `SGCC_DB_PATH` | SQLite 数据库路径，默认 `/data/sgcc.sqlite3`。 |
 | `SCRAPER_SETTLE_SECONDS` | Path B 抓取等待 Vuex/组件数据稳定的秒数。 |
 | `SGCC_DEBUG` | 完整 Debug 取证模式，默认 `false`；生产解析始终使用相同的轻量 observation，完整 Component/DOM 仅进入诊断取证，因此开启前后抓取和发布结果保持一致。 |
