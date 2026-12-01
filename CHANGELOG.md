@@ -2,9 +2,12 @@
 
 ## [Unreleased]
 
+## [v0.1.10] - 2026-12-02
+
 ### Added
 
-- app 与 browser-service 镜像增加 ARM64 构建；ARM64 使用 Debian Chromium 及系统配套的 ChromeDriver，amd64 继续使用 Google Chrome。
+- Add-on/App 增加 aarch64 支持，使用 Debian Chromium，并验证浏览器 CDP/Selenium 链路。
+- app 与 browser-service 镜像发布 amd64/arm64 多架构 manifest。
 
 ### Fixed
 
