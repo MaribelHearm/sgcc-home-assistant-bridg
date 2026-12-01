@@ -3,6 +3,7 @@ import os
 import socket
 import sys
 import unittest
+from unittest import mock
 
 
 def _free_port() -> int:
@@ -40,6 +41,16 @@ class BrowserServiceConfigTestCase(unittest.TestCase):
         self.assertEqual(browser_service.HOST, "127.0.0.1")
         self.assertEqual(browser_service.CDP_HOST, "127.0.0.1")
         self.assertEqual(browser_service.START_URL, "about:blank")
+
+    def test_chromium_is_used_when_google_chrome_is_unavailable(self):
+        with mock.patch(
+            "shutil.which",
+            side_effect=lambda name: "/usr/bin/chromium" if name == "chromium" else None,
+        ):
+            browser_service = self._load_browser_service()
+
+        self.assertEqual(browser_service.CHROME_BIN, "/usr/bin/chromium")
+        self.assertEqual(browser_service._chrome_args()[0], "/usr/bin/chromium")
 
     def test_status_payload_exposes_image_revision(self):
         browser_service = self._load_browser_service(VERSION="commit-abc123")

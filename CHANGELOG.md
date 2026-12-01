@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- app 与 browser-service 镜像增加 ARM64 构建；ARM64 使用 Debian Chromium 及系统配套的 ChromeDriver，amd64 继续使用 Google Chrome。
+
 ### Fixed
 
 - MQTT 能源/金额实体使用符合 Home Assistant 约束的累计 state class；周期总量通过 MQTT state payload 模板提供 `last_reset`。

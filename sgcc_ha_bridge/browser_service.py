@@ -28,7 +28,13 @@ _CDP_INTERNAL_PORT_RAW = os.getenv("SGCC_BROWSER_CDP_INTERNAL_PORT", "").strip()
 CDP_INTERNAL_PORT = int(_CDP_INTERNAL_PORT_RAW) if _CDP_INTERNAL_PORT_RAW else (CDP_PORT + 1 if CDP_FORWARD_ENABLED else CDP_PORT)
 PROFILE_DIR = os.getenv("SGCC_BROWSER_PROFILE", "/data/chrome-profile")
 START_URL = os.getenv("SGCC_BROWSER_START_URL", "about:blank")
-CHROME_BIN = os.getenv("SGCC_CHROME_BIN") or shutil.which("google-chrome") or shutil.which("google-chrome-stable") or "/usr/bin/google-chrome"
+CHROME_BIN = (
+    os.getenv("SGCC_CHROME_BIN")
+    or shutil.which("google-chrome")
+    or shutil.which("google-chrome-stable")
+    or shutil.which("chromium")
+    or "/usr/bin/chromium"
+)
 DISPLAY = os.getenv("DISPLAY", ":99")
 BROWSER_LANGUAGE = os.getenv("BROWSER_LANGUAGE", "zh-CN,zh,en-US,en")
 BROWSER_LANGUAGE_PRIMARY = BROWSER_LANGUAGE.split(",", 1)[0].strip() or "zh-CN"

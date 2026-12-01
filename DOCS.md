@@ -192,7 +192,7 @@ https://github.com/MaribelHearm/sgcc-home-assistant-bridg
 
 说明：
 
-- 当前预构建镜像只发布 `amd64`，所以 `config.yaml` 也先只声明 `amd64`。
+- 当前稳定 Add-on/App tag `v0.1.9` 只发布 `amd64`；ARM64 多架构镜像通过 PR 验证后，会在下一版本中加入 `aarch64`。
 - `config.yaml` 的 `version` 使用 `v0.1.9`，与 GHCR tag 对齐。
 - Add-on/App 使用 GHCR app 镜像：`ghcr.io/maribelhearm/sgcc-home-assistant-bridge:v0.1.9`。
 - Add-on/App 是单容器部署，镜像内已经安装官方 `google-chrome-stable` 和匹配 ChromeDriver；用户不需要在 HAOS、宿主机或 NAS 上另装 Google Chrome。
@@ -203,6 +203,8 @@ https://github.com/MaribelHearm/sgcc-home-assistant-bridg
 - 推荐使用 `PUBLISHER=mqtt`；需要同时发布 HA REST state 时使用 `PUBLISHER=both`。
 - 保存后在 “信息 / Info” 中启动。
 - 失败时查看日志和 `/data/errors`。
+
+ARM64 设备将使用 Debian Chromium 与仓库配套的 ChromeDriver，不依赖 Google Chrome。Oracle A1 上的镜像构建、浏览器启动、CDP 和 Selenium 控制已通过；国网实际登录及计划任务仍需在后续实机使用中验证。
 
 带截图的安装教程见：[`ha_addons_doc/Add-on教程.md`](ha_addons_doc/Add-on教程.md)。
 
